@@ -3,19 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>SkyCast | Weather</title>
+
+    <link rel="stylesheet" href="tailwind-output.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <main class="app">
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">☀</span>
+                <span>SkyCast</span>
+            </div>
 
-    <form class="weatherForm">
-        <input type="text" class="cityInput" placeholder="Enter city">
-        <button type="submit">Get Weather</button>
-    </form>
+            <p class="eyebrow">YOUR DAILY WEATHER</p>
+            <h1>Know the weather.<br><span>Enjoy your day.</span></h1>
+            <p class="subtitle">
+                Search for a city or find the weather at your current location.
+            </p>
+        </header>
 
-    <div class="card" style="display: none">
-    </div>
- 
+        <form class="weatherForm">
+            <label class="visually-hidden" for="city">City name</label>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+                id="city"
+                type="text"
+                class="cityInput"
+                placeholder="Search for a city..."
+                autocomplete="address-level2"
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <button class="locationBtn" type="button">
+            <span aria-hidden="true">◎</span> Use my location
+        </button>
+
+        <div class="card" style="display: none" aria-live="polite"></div>
+
+        <p class="footer-text">A little forecast for wherever you are.</p>
+    </main>
+
     <script src="main.js"></script>
 </body>
 </html>
