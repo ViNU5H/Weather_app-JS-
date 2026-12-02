@@ -1,85 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SkyCast | Weather</title>
 
-    <link rel="stylesheet" href="tailwind-output.css">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast | Weather</title>
+
+  <link rel="stylesheet" href="tailwind-output.css">
 </head>
 
 <body class="min-h-screen bg-slate-950 px-4 py-10 font-sans text-slate-100 sm:py-14">
 
-    <main class="mx-auto w-full max-w-lg text-center">
+  <main class="mx-auto w-full max-w-lg text-center">
 
-        <!-- Logo and heading -->
-        <header class="mb-8">
-            <div class="mb-12 inline-flex items-center gap-2 text-xl font-bold tracking-tight">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-amber-400/10 text-2xl text-amber-300">
-                    ☀
-                </span>
-                <span>SkyCast</span>
-            </div>
+    <!-- Logo and heading -->
+    <header class="mb-8">
+      <div class="mb-12 inline-flex items-center gap-2 text-xl font-bold tracking-tight">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-amber-400/10 text-2xl text-amber-300">
+          ☀
+        </span>
+        <span>SkyCast</span>
+      </div>
 
-            <p class="mb-3 text-xs font-bold tracking-[0.16em] text-sky-300">
-                YOUR DAILY WEATHER
-            </p>
+      <p class="mb-3 text-xs font-bold tracking-[0.16em] text-sky-300">
+        YOUR DAILY WEATHER
+      </p>
 
-            <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-                Know the weather.<br>
-                <span class="text-blue-300">Enjoy your day.</span>
-            </h1>
+      <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+        Know the weather.<br>
+        <span class="text-blue-300">Enjoy your day.</span>
+      </h1>
 
-            <p class="mx-auto mt-4 max-w-sm text-sm leading-6 text-slate-400 sm:text-base">
-                Search for a city or find the weather at your current location.
-            </p>
-        </header>
+      <p class="mx-auto mt-4 max-w-sm text-sm leading-6 text-slate-400 sm:text-base">
+        Search for a city or find the weather at your current location.
+      </p>
+    </header>
 
-        <!-- Search -->
-        <form
-            class="weatherForm flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-2 pl-4 shadow-xl focus-within:border-blue-400"
-        >
-            <label for="city" class="sr-only">City name</label>
+    <!-- Search -->
+    <form
+      class="weatherForm flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-2 pl-4 shadow-xl focus-within:border-blue-400">
+      <label for="city" class="sr-only">City name</label>
 
-            <span class="text-xl text-slate-400" aria-hidden="true">⌕</span>
+      <span class="text-xl text-slate-400" aria-hidden="true">⌕</span>
 
-            <input
-                id="city"
-                type="text"
-                class="cityInput min-w-0 flex-1 border-0 bg-transparent text-sm text-white outline-none placeholder:text-slate-500 sm:text-base"
-                placeholder="Search for a city..."
-                autocomplete="address-level2"
-            >
+      <input id="city" type="text"
+        class="cityInput min-w-0 flex-1 border-0 bg-transparent text-sm text-white outline-none placeholder:text-slate-500 sm:text-base"
+        placeholder="Search for a city..." autocomplete="address-level2">
 
-            <button
-                type="submit"
-                class="rounded-xl bg-blue-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
-            >
-                Search
-            </button>
-        </form>
+      <button type="submit"
+        class="rounded-xl bg-blue-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
+        Search
+      </button>
+    </form>
 
-        <!-- Location button -->
-        <button
-            type="button"
-            class="locationBtn mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
-        >
-            <span aria-hidden="true">◎</span>
-            Use my location
-        </button>
+    <!-- Location button -->
+    <button type="button"
+      class="locationBtn mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
+      <span aria-hidden="true">◎</span>
+      Use my location
+    </button>
 
-        <!-- JavaScript adds weather information here -->
-        <div
-            class="card mt-6 w-full flex-col items-center rounded-3xl border border-white/15 bg-gradient-to-br from-blue-400/20 to-white/5 px-6 py-9 text-center shadow-2xl backdrop-blur-lg"
-            style="display: none"
-            aria-live="polite"
-        ></div>
+    <!-- JavaScript adds weather information here -->
+    <div
+      class="card mt-6 w-full flex-col items-center rounded-3xl border border-white/15 bg-gradient-to-br from-blue-400/20 to-white/5 px-6 py-9 text-center shadow-2xl backdrop-blur-lg"
+      style="display: none" aria-live="polite"></div>
 
-        <p class="mt-9 text-xs text-slate-500">
-            A little forecast for wherever you are.
-        </p>
-    </main>
+    <p class="mt-9 text-xs text-slate-500">
+      A little forecast for wherever you are.
+    </p>
+  </main>
 
-    <script src="main.js"></script>
+  <script src="main.js"></script>
 </body>
+
 </html>
