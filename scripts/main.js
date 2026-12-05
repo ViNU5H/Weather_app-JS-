@@ -3,7 +3,7 @@ const cityInput = document.querySelector(".cityInput");
 const locationBtn = document.querySelector(".locationBtn");
 const card = document.querySelector(".card");
 
-// Add your OpenWeather API key here.
+// Replace this with your OpenWeather API key.
 const apiKey = "fb685be2b00cc4516b9b9ff2cb459275";
 
 const FALLBACK_CITY = "Colombo";
@@ -31,11 +31,11 @@ weatherForm.addEventListener("submit", async (event) => {
     displayWeatherInfo(weatherData);
   } catch (error) {
     console.error(error);
-    displayError("Could not load weather for that city. Please try again.");
+    displayError("Could not load weather for that city.");
   }
 });
 
-// Load weather for the user's current location.
+// Load weather for the current location.
 locationBtn.addEventListener("click", () => {
   cityInput.value = "";
   loadLiveLocationWeather();
@@ -75,7 +75,7 @@ function loadLiveLocationWeather() {
   );
 }
 
-// Show Colombo if the current location is unavailable.
+// Use Colombo when the current location is unavailable.
 async function loadDefaultCity() {
   displayLoading(`Loading weather for ${FALLBACK_CITY}...`);
 
@@ -84,11 +84,11 @@ async function loadDefaultCity() {
     displayWeatherInfo(weatherData);
   } catch (error) {
     console.error(error);
-    displayError("Unable to load weather. Please try again.");
+    displayError("Unable to load weather.");
   }
 }
 
-// Get weather by city name.
+// Get weather by city.
 async function getWeatherData(city) {
   const apiUrl =
     `https://api.openweathermap.org/data/2.5/weather` +
@@ -105,7 +105,7 @@ async function getWeatherData(city) {
   return await response.json();
 }
 
-// Get weather using latitude and longitude.
+// Get weather by coordinates.
 async function getWeatherDataByCoords(latitude, longitude) {
   const apiUrl =
     `https://api.openweathermap.org/data/2.5/weather` +
@@ -143,21 +143,21 @@ function displayWeatherInfo(data) {
   location.textContent = [city, sys?.country].filter(Boolean).join(", ");
 
   const emoji = document.createElement("p");
-  emoji.className = "my-6 text-7xl leading-none sm:text-8xl";
+  emoji.className = "my-2 text-5xl leading-none sm:text-6xl";
   emoji.textContent = getWeatherEmoji(id);
 
   const temperature = document.createElement("p");
   temperature.className =
-    "text-7xl font-extrabold tracking-tight text-white sm:text-8xl";
+    "text-5xl font-extrabold tracking-tight text-white sm:text-6xl";
   temperature.textContent = `${Math.round(temp)}°`;
 
   const units = document.createElement("span");
-  units.className = "align-top text-2xl font-medium text-slate-400";
+  units.className = "align-top text-xl font-medium text-slate-400";
   units.textContent = "C";
   temperature.appendChild(units);
 
   const condition = document.createElement("p");
-  condition.className = "mt-3 text-lg capitalize text-slate-300";
+  condition.className = "mt-1 text-base capitalize text-slate-300";
   condition.textContent = description;
 
   const feelsLike = document.createElement("p");
@@ -166,115 +166,70 @@ function displayWeatherInfo(data) {
 
   const detailsGrid = document.createElement("div");
   detailsGrid.className =
-    "mt-8 grid w-full grid-cols-2 gap-3 sm:grid-cols-4";
+    "mt-4 grid w-full grid-cols-2 gap-2 sm:grid-cols-4";
 
   const details = [
-    { icon: "💧", label: "Humidity", value: `${humidity}%` },
+    {
+      icon: "💧",
+      label: "Humidity",
+      value: `${humidity}%`,
+    },
     {
       icon: "💨",
       label: "Wind",
-      value: wind?.speed != null
-        ? `${wind.speed.toFixed(1)} m/s`
-        : "—",
+      value:
+        wind?.speed != null
+          ? `${wind.speed.toFixed(1)} m/s`
+          : "—",
     },
-    { icon: "🔵", label: "Pressure", value: `${pressure} hPa` },
+    {
+      icon: "🔵",
+      label: "Pressure",
+      value: `${pressure} hPa`,
+    },
     {
       icon: "👁️",
       label: "Visibility",
-      value: visibility != null
-        ? `${(visibility / 1000).toFixed(1)} km`
-        : "—",
+      value:
+        visibility != null
+          ? `${(visibility / 1000).toFixed(1)} km`
+          : "—",
     },
   ];
 
   details.forEach(({ icon, label, value }) => {
     const tile = document.createElement("div");
     tile.className =
-      "rounded-2xl border border-white/10 bg-white/5 p-4 text-left";
+      "rounded-2xl border border-white/10 bg-white/5 p-3 text-left";
 
     const iconDisplay = document.createElement("span");
-    iconDisplay.className = "text-xl";
+    iconDisplay.className = "text-lg";
     iconDisplay.textContent = icon;
     iconDisplay.setAttribute("aria-hidden", "true");
 
     const labelDisplay = document.createElement("p");
-    labelDisplay.className = "mt-3 text-xs text-slate-400";
+    labelDisplay.className = "mt-1 text-xs text-slate-400";
     labelDisplay.textContent = label;
 
     const valueDisplay = document.createElement("p");
-    valueDisplay.className = "mt-1 text-base font-bold text-white";
+    valueDisplay.className = "mt-1 text-sm font-bold text-white";
     valueDisplay.textContent = value;
 
     tile.append(iconDisplay, labelDisplay, valueDisplay);
     detailsGrid.appendChild(tile);
   });
 
-  card.append(location, emoji, temperature, condition, feelsLike, detailsGrid);
-}
-
-function displayLoading(message) {
-  card.textContent = "";
-  card.style.display = "flex";
-
-  const spinner = document.createElement("div");
-  spinner.className =
-    "mb-4 h-9 w-9 animate-spin rounded-full border-4 border-white/10 border-t-sky-400";
-  spinner.setAttribute("aria-hidden", "true");
-
-  const text = document.createElement("p");
-  text.className = "text-sm text-slate-300";
-  text.textContent = message;
-
-  card.append(spinner, text);
-}
-
-function displayError(message) {
-  card.textContent = "";
-  card.style.display = "flex";
-
-  const icon = document.createElement("span");
-  icon.className = "mb-3 text-3xl";
-  icon.textContent = "☁️";
-  icon.setAttribute("aria-hidden", "true");
-
-  const text = document.createElement("p");
-  text.className = "text-base font-medium text-red-300";
-  text.textContent = message;
-
-  const hint = document.createElement("p");
-  hint.className = "mt-2 text-sm text-slate-400";
-  hint.textContent = "Check the city name or try again in a moment.";
-
-  card.append(icon, text, hint);
-}
-
-  details.forEach(({ icon, label, value }) => {
-    const detail = document.createElement("div");
-    detail.className =
-      "rounded-2xl border border-white/10 bg-white/5 p-4 text-left";
-
-    const labelDisplay = document.createElement("p");
-    labelDisplay.className = "text-xs font-medium text-slate-400";
-    labelDisplay.textContent = `${icon} ${label}`;
-
-    const valueDisplay = document.createElement("p");
-    valueDisplay.className = "mt-2 text-lg font-bold text-white";
-    valueDisplay.textContent = value;
-
-    detail.append(labelDisplay, valueDisplay);
-    detailsGrid.appendChild(detail);
-  });
-
   card.append(
-    cityDisplay,
-    weatherEmoji,
-    tempDisplay,
-    descDisplay,
+    location,
+    emoji,
+    temperature,
+    condition,
+    feelsLike,
     detailsGrid
   );
+}
 
-
-// Choose an emoji based on the weather condition.
+// Choose an emoji for the weather condition.
 function getWeatherEmoji(weatherId) {
   switch (true) {
     case weatherId >= 200 && weatherId < 300:
@@ -305,11 +260,16 @@ function displayLoading(message) {
   card.textContent = "";
   card.style.display = "flex";
 
-  const loader = document.createElement("p");
-  loader.textContent = message;
-  loader.className = "text-base text-slate-300";
+  const spinner = document.createElement("div");
+  spinner.className =
+    "mb-3 h-8 w-8 animate-spin rounded-full border-4 border-white/10 border-t-sky-400";
+  spinner.setAttribute("aria-hidden", "true");
 
-  card.appendChild(loader);
+  const text = document.createElement("p");
+  text.className = "text-sm text-slate-300";
+  text.textContent = message;
+
+  card.append(spinner, text);
 }
 
 // Show an error message.
@@ -317,9 +277,18 @@ function displayError(message) {
   card.textContent = "";
   card.style.display = "flex";
 
-  const errorDisplay = document.createElement("p");
-  errorDisplay.textContent = message;
-  errorDisplay.className = "text-base leading-6 text-red-300";
+  const icon = document.createElement("span");
+  icon.className = "mb-2 text-3xl";
+  icon.textContent = "☁️";
+  icon.setAttribute("aria-hidden", "true");
 
-  card.appendChild(errorDisplay);
+  const text = document.createElement("p");
+  text.className = "text-base font-medium text-red-300";
+  text.textContent = message;
+
+  const hint = document.createElement("p");
+  hint.className = "mt-2 text-sm text-slate-400";
+  hint.textContent = "Check the city name or try again in a moment.";
+
+  card.append(icon, text, hint);
 }
