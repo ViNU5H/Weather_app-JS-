@@ -4,7 +4,7 @@ const locationBtn = document.querySelector(".locationBtn");
 const card = document.querySelector(".card");
 
 // Add your OpenWeather API key here.
-const apiKey = "YOUR_API_KEY";
+const apiKey = "fb685be2b00cc4516b9b9ff2cb459275";
 
 const FALLBACK_CITY = "Colombo";
 
@@ -127,6 +127,7 @@ async function getWeatherDataByCoords(latitude, longitude) {
 function displayWeatherInfo(data) {
   const {
     name: city,
+    sys,
     main: { temp, feels_like, humidity, pressure },
     weather: [{ description, id }],
     wind,
@@ -136,65 +137,116 @@ function displayWeatherInfo(data) {
   card.textContent = "";
   card.style.display = "flex";
 
-  const cityDisplay = document.createElement("h2");
-  const weatherEmoji = document.createElement("p");
-  const tempDisplay = document.createElement("p");
-  const descDisplay = document.createElement("p");
+  const location = document.createElement("p");
+  location.className =
+    "text-sm font-semibold uppercase tracking-widest text-sky-300";
+  location.textContent = [city, sys?.country].filter(Boolean).join(", ");
+
+  const emoji = document.createElement("p");
+  emoji.className = "my-6 text-7xl leading-none sm:text-8xl";
+  emoji.textContent = getWeatherEmoji(id);
+
+  const temperature = document.createElement("p");
+  temperature.className =
+    "text-7xl font-extrabold tracking-tight text-white sm:text-8xl";
+  temperature.textContent = `${Math.round(temp)}°`;
+
+  const units = document.createElement("span");
+  units.className = "align-top text-2xl font-medium text-slate-400";
+  units.textContent = "C";
+  temperature.appendChild(units);
+
+  const condition = document.createElement("p");
+  condition.className = "mt-3 text-lg capitalize text-slate-300";
+  condition.textContent = description;
+
+  const feelsLike = document.createElement("p");
+  feelsLike.className = "mt-1 text-sm text-slate-400";
+  feelsLike.textContent = `Feels like ${Math.round(feels_like)}°C`;
+
   const detailsGrid = document.createElement("div");
-
-  cityDisplay.textContent = city;
-  cityDisplay.className =
-    "text-2xl font-bold tracking-tight text-blue-50";
-
-  weatherEmoji.textContent = getWeatherEmoji(id);
-  weatherEmoji.className =
-    "my-5 text-7xl leading-none drop-shadow-lg";
-
-  // units=metric returns temperatures in Celsius.
-  tempDisplay.textContent = `${temp.toFixed(1)}°C`;
-  tempDisplay.className =
-    "text-6xl font-extrabold tracking-tight sm:text-7xl";
-
-  descDisplay.textContent = description;
-  descDisplay.className =
-    "mt-3 text-base capitalize text-slate-300";
-
   detailsGrid.className =
-    "mt-8 grid w-full grid-cols-2 gap-3 sm:grid-cols-3";
+    "mt-8 grid w-full grid-cols-2 gap-3 sm:grid-cols-4";
 
   const details = [
-    {
-      icon: "🌡️",
-      label: "Feels like",
-      value: `${feels_like.toFixed(1)}°C`,
-    },
-    {
-      icon: "💧",
-      label: "Humidity",
-      value: `${humidity}%`,
-    },
+    { icon: "💧", label: "Humidity", value: `${humidity}%` },
     {
       icon: "💨",
-      label: "Wind speed",
-      value:
-        wind?.speed != null
-          ? `${wind.speed.toFixed(1)} m/s`
-          : "Unavailable",
+      label: "Wind",
+      value: wind?.speed != null
+        ? `${wind.speed.toFixed(1)} m/s`
+        : "—",
     },
-    {
-      icon: "🔵",
-      label: "Pressure",
-      value: `${pressure} hPa`,
-    },
+    { icon: "🔵", label: "Pressure", value: `${pressure} hPa` },
     {
       icon: "👁️",
       label: "Visibility",
-      value:
-        visibility != null
-          ? `${(visibility / 1000).toFixed(1)} km`
-          : "Unavailable",
+      value: visibility != null
+        ? `${(visibility / 1000).toFixed(1)} km`
+        : "—",
     },
   ];
+
+  details.forEach(({ icon, label, value }) => {
+    const tile = document.createElement("div");
+    tile.className =
+      "rounded-2xl border border-white/10 bg-white/5 p-4 text-left";
+
+    const iconDisplay = document.createElement("span");
+    iconDisplay.className = "text-xl";
+    iconDisplay.textContent = icon;
+    iconDisplay.setAttribute("aria-hidden", "true");
+
+    const labelDisplay = document.createElement("p");
+    labelDisplay.className = "mt-3 text-xs text-slate-400";
+    labelDisplay.textContent = label;
+
+    const valueDisplay = document.createElement("p");
+    valueDisplay.className = "mt-1 text-base font-bold text-white";
+    valueDisplay.textContent = value;
+
+    tile.append(iconDisplay, labelDisplay, valueDisplay);
+    detailsGrid.appendChild(tile);
+  });
+
+  card.append(location, emoji, temperature, condition, feelsLike, detailsGrid);
+}
+
+function displayLoading(message) {
+  card.textContent = "";
+  card.style.display = "flex";
+
+  const spinner = document.createElement("div");
+  spinner.className =
+    "mb-4 h-9 w-9 animate-spin rounded-full border-4 border-white/10 border-t-sky-400";
+  spinner.setAttribute("aria-hidden", "true");
+
+  const text = document.createElement("p");
+  text.className = "text-sm text-slate-300";
+  text.textContent = message;
+
+  card.append(spinner, text);
+}
+
+function displayError(message) {
+  card.textContent = "";
+  card.style.display = "flex";
+
+  const icon = document.createElement("span");
+  icon.className = "mb-3 text-3xl";
+  icon.textContent = "☁️";
+  icon.setAttribute("aria-hidden", "true");
+
+  const text = document.createElement("p");
+  text.className = "text-base font-medium text-red-300";
+  text.textContent = message;
+
+  const hint = document.createElement("p");
+  hint.className = "mt-2 text-sm text-slate-400";
+  hint.textContent = "Check the city name or try again in a moment.";
+
+  card.append(icon, text, hint);
+}
 
   details.forEach(({ icon, label, value }) => {
     const detail = document.createElement("div");
