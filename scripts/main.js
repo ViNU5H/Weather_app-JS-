@@ -4,7 +4,7 @@ const locationBtn = document.querySelector(".locationBtn");
 const card = document.querySelector(".card");
 
 // Add your OpenWeather API key here.
-const apiKey = "YOUR_API_KEY";
+const apiKey = "fb685be2b00cc4516b9b9ff2cb459275";
 
 const FALLBACK_CITY = "Colombo";
 
@@ -92,7 +92,7 @@ async function getWeatherData(city) {
   const response = await fetch(apiUrl);
 
   if (!response.ok) {
-    throw new Error("Could not retrieve city weather.");
+    throw new Error(`Weather request failed: ${response.status}`);
   }
 
   return await response.json();
@@ -115,8 +115,10 @@ async function getWeatherDataByCoords(latitude, longitude) {
 function displayWeatherInfo(data) {
   const {
     name: city,
-    main: { temp, humidity },
+    main: { temp, feels_like, humidity, pressure },
     weather: [{ description, id }],
+    wind,
+    visibility,
   } = data;
 
   card.textContent = "";
@@ -126,39 +128,87 @@ function displayWeatherInfo(data) {
   const weatherEmoji = document.createElement("p");
   const tempDisplay = document.createElement("p");
   const descDisplay = document.createElement("p");
-  const humidityDisplay = document.createElement("p");
+  const detailsGrid = document.createElement("div");
+
+  const toFahrenheit = (kelvin) =>
+    ((kelvin - 273.15) * 9) / 5 + 32;
 
   cityDisplay.textContent = city;
-  weatherEmoji.textContent = getWeatherEmoji(id);
+  cityDisplay.className =
+    "text-2xl font-bold tracking-tight text-blue-50";
 
-  // OpenWeather returns Kelvin by default.
-  // Convert Kelvin to Fahrenheit.
-  const fahrenheit = (temp - 273.15) * (9 / 5) + 32;
-  tempDisplay.textContent = `${fahrenheit.toFixed(1)}°F`;
+  weatherEmoji.textContent = getWeatherEmoji(id);
+  weatherEmoji.className =
+    "my-5 text-7xl leading-none drop-shadow-lg";
+
+  tempDisplay.textContent = `${toFahrenheit(temp).toFixed(1)}°F`;
+  tempDisplay.className =
+    "text-6xl font-extrabold tracking-tight sm:text-7xl";
 
   descDisplay.textContent = description;
-  humidityDisplay.textContent = `Humidity: ${humidity}%`;
+  descDisplay.className =
+    "mt-3 text-base capitalize text-slate-300";
 
-  cityDisplay.className = "text-2xl font-bold tracking-tight text-blue-50";
+  detailsGrid.className =
+    "mt-8 grid w-full grid-cols-2 gap-3 sm:grid-cols-3";
 
-  weatherEmoji.className = "my-5 text-7xl leading-none drop-shadow-lg";
+  const details = [
+    {
+      icon: "🌡️",
+      label: "Feels like",
+      value: `${toFahrenheit(feels_like).toFixed(1)}°F`,
+    },
+    {
+      icon: "💧",
+      label: "Humidity",
+      value: `${humidity}%`,
+    },
+    {
+      icon: "💨",
+      label: "Wind speed",
+      value: wind?.speed != null
+        ? `${wind.speed.toFixed(1)} m/s`
+        : "Unavailable",
+    },
+    {
+      icon: "🔵",
+      label: "Pressure",
+      value: `${pressure} hPa`,
+    },
+    {
+      icon: "👁️",
+      label: "Visibility",
+      value: visibility != null
+        ? `${(visibility / 1000).toFixed(1)} km`
+        : "Unavailable",
+    },
+  ];
 
-  tempDisplay.className = "text-6xl font-extrabold tracking-tight sm:text-7xl";
+  details.forEach(({ icon, label, value }) => {
+    const detail = document.createElement("div");
+    detail.className =
+      "rounded-2xl border border-white/10 bg-white/5 p-4 text-left";
 
-  descDisplay.className = "mt-3 text-base capitalize text-slate-300";
+    const labelDisplay = document.createElement("p");
+    labelDisplay.className = "text-xs font-medium text-slate-400";
+    labelDisplay.textContent = `${icon} ${label}`;
 
-  humidityDisplay.className =
-    "mt-6 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-semibold text-blue-100";
+    const valueDisplay = document.createElement("p");
+    valueDisplay.className = "mt-2 text-lg font-bold text-white";
+    valueDisplay.textContent = value;
+
+    detail.append(labelDisplay, valueDisplay);
+    detailsGrid.appendChild(detail);
+  });
 
   card.append(
     cityDisplay,
     weatherEmoji,
     tempDisplay,
     descDisplay,
-    humidityDisplay,
+    detailsGrid,
   );
 }
-
 // Choose an emoji based on the weather condition.
 function getWeatherEmoji(weatherId) {
   switch (true) {
