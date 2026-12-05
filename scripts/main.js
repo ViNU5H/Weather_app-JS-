@@ -272,7 +272,7 @@ function displayError(message) {
     descDisplay,
     detailsGrid
   );
-}
+
 
 // Choose an emoji based on the weather condition.
 function getWeatherEmoji(weatherId) {
