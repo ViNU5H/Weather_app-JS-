@@ -4,16 +4,16 @@ const locationBtn = document.querySelector(".locationBtn");
 const card = document.querySelector(".card");
 
 // Add your OpenWeather API key here.
-const apiKey = "fb685be2b00cc4516b9b9ff2cb459275";
+const apiKey = "YOUR_API_KEY";
 
 const FALLBACK_CITY = "Colombo";
 
-// Load local weather when the page opens.
+// Load weather when the page opens.
 window.addEventListener("DOMContentLoaded", () => {
   loadLiveLocationWeather();
 });
 
-// Search for weather when the form is submitted.
+// Search for a city.
 weatherForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -31,7 +31,7 @@ weatherForm.addEventListener("submit", async (event) => {
     displayWeatherInfo(weatherData);
   } catch (error) {
     console.error(error);
-    displayError("Could not find that city. Please try again.");
+    displayError("Could not load weather for that city. Please try again.");
   }
 });
 
@@ -54,7 +54,10 @@ function loadLiveLocationWeather() {
       const { latitude, longitude } = position.coords;
 
       try {
-        const weatherData = await getWeatherDataByCoords(latitude, longitude);
+        const weatherData = await getWeatherDataByCoords(
+          latitude,
+          longitude
+        );
 
         displayWeatherInfo(weatherData);
       } catch (error) {
@@ -68,11 +71,11 @@ function loadLiveLocationWeather() {
     },
     {
       timeout: 7000,
-    },
+    }
   );
 }
 
-// Show Colombo if the user's location is unavailable.
+// Show Colombo if the current location is unavailable.
 async function loadDefaultCity() {
   displayLoading(`Loading weather for ${FALLBACK_CITY}...`);
 
@@ -87,12 +90,16 @@ async function loadDefaultCity() {
 
 // Get weather by city name.
 async function getWeatherData(city) {
-  const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}`;
+  const apiUrl =
+    `https://api.openweathermap.org/data/2.5/weather` +
+    `?q=${encodeURIComponent(city)}` +
+    `&appid=${encodeURIComponent(apiKey)}` +
+    `&units=metric`;
 
   const response = await fetch(apiUrl);
 
   if (!response.ok) {
-    throw new Error(`Weather request failed: ${response.status}`);
+    throw new Error(`City weather request failed: ${response.status}`);
   }
 
   return await response.json();
@@ -100,12 +107,17 @@ async function getWeatherData(city) {
 
 // Get weather using latitude and longitude.
 async function getWeatherDataByCoords(latitude, longitude) {
-  const apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}`;
+  const apiUrl =
+    `https://api.openweathermap.org/data/2.5/weather` +
+    `?lat=${latitude}` +
+    `&lon=${longitude}` +
+    `&appid=${encodeURIComponent(apiKey)}` +
+    `&units=metric`;
 
   const response = await fetch(apiUrl);
 
   if (!response.ok) {
-    throw new Error("Could not retrieve location weather.");
+    throw new Error(`Location weather request failed: ${response.status}`);
   }
 
   return await response.json();
@@ -130,9 +142,6 @@ function displayWeatherInfo(data) {
   const descDisplay = document.createElement("p");
   const detailsGrid = document.createElement("div");
 
-  const toFahrenheit = (kelvin) =>
-    ((kelvin - 273.15) * 9) / 5 + 32;
-
   cityDisplay.textContent = city;
   cityDisplay.className =
     "text-2xl font-bold tracking-tight text-blue-50";
@@ -141,7 +150,8 @@ function displayWeatherInfo(data) {
   weatherEmoji.className =
     "my-5 text-7xl leading-none drop-shadow-lg";
 
-  tempDisplay.textContent = `${toFahrenheit(temp).toFixed(1)}°F`;
+  // units=metric returns temperatures in Celsius.
+  tempDisplay.textContent = `${temp.toFixed(1)}°C`;
   tempDisplay.className =
     "text-6xl font-extrabold tracking-tight sm:text-7xl";
 
@@ -156,7 +166,7 @@ function displayWeatherInfo(data) {
     {
       icon: "🌡️",
       label: "Feels like",
-      value: `${toFahrenheit(feels_like).toFixed(1)}°F`,
+      value: `${feels_like.toFixed(1)}°C`,
     },
     {
       icon: "💧",
@@ -166,9 +176,10 @@ function displayWeatherInfo(data) {
     {
       icon: "💨",
       label: "Wind speed",
-      value: wind?.speed != null
-        ? `${wind.speed.toFixed(1)} m/s`
-        : "Unavailable",
+      value:
+        wind?.speed != null
+          ? `${wind.speed.toFixed(1)} m/s`
+          : "Unavailable",
     },
     {
       icon: "🔵",
@@ -178,9 +189,10 @@ function displayWeatherInfo(data) {
     {
       icon: "👁️",
       label: "Visibility",
-      value: visibility != null
-        ? `${(visibility / 1000).toFixed(1)} km`
-        : "Unavailable",
+      value:
+        visibility != null
+          ? `${(visibility / 1000).toFixed(1)} km`
+          : "Unavailable",
     },
   ];
 
@@ -206,9 +218,10 @@ function displayWeatherInfo(data) {
     weatherEmoji,
     tempDisplay,
     descDisplay,
-    detailsGrid,
+    detailsGrid
   );
 }
+
 // Choose an emoji based on the weather condition.
 function getWeatherEmoji(weatherId) {
   switch (true) {
@@ -235,13 +248,12 @@ function getWeatherEmoji(weatherId) {
   }
 }
 
-// Show a message while weather is loading.
+// Show a loading message.
 function displayLoading(message) {
   card.textContent = "";
   card.style.display = "flex";
 
   const loader = document.createElement("p");
-
   loader.textContent = message;
   loader.className = "text-base text-slate-300";
 
@@ -254,7 +266,6 @@ function displayError(message) {
   card.style.display = "flex";
 
   const errorDisplay = document.createElement("p");
-
   errorDisplay.textContent = message;
   errorDisplay.className = "text-base leading-6 text-red-300";
 
