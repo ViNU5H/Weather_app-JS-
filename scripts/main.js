@@ -4,7 +4,7 @@ const locationBtn = document.querySelector(".locationBtn");
 const card = document.querySelector(".card");
 
 // Replace this with your OpenWeather API key.
-const apiKey = "fb685be2b00cc4516b9b9ff2cb459275";
+const apiKey = "68857478cbb7c129d89777a4f5297bab";
 
 const FALLBACK_CITY = "Colombo";
 
